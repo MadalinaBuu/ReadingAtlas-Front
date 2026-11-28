@@ -36,6 +36,16 @@ export const routes: Routes = [
       import('./pages/book-detail/book-detail.component').then(m => m.BookDetailComponent)
   },
   {
+    path: 'privacy',
+    loadComponent: () =>
+      import('./pages/privacy/privacy.component').then(m => m.PrivacyComponent)
+  },
+  {
+    path: 'terms',
+    loadComponent: () =>
+      import('./pages/terms/terms.component').then(m => m.TermsComponent)
+  },
+  {
   path: 'import',
   canActivate: [authGuard],
   loadComponent: () =>
