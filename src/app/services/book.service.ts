@@ -12,7 +12,23 @@ import { environment } from '../../environments/environment';
 export class BookService {
   private apiUrl = environment.apiUrl;
 
+  // Ordinea cartilor din lista curenta (cu filtre aplicate), folosita pentru Prev/Next in pagina de detalii
+  private navigationIds: number[] = [];
+
   constructor(private http: HttpClient) { }
+
+  setNavigationList(ids: number[]): void {
+    this.navigationIds = ids;
+  }
+
+  getNavigationList(): number[] {
+    return this.navigationIds;
+  }
+
+  // Genres (lista vine din backend)
+  getGenres(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.apiUrl}/books/genres`);
+  }
 
   // Books
   getAllBooks(): Observable<Book[]> {

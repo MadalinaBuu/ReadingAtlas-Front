@@ -26,7 +26,8 @@ export class BookFormComponent {
   suggestionError = '';
   adjustedCoords?: { lat: number, lng: number };
 
-  genres = ['Fiction', 'Non-fiction', 'Fantasy', 'Thriller', 'Romance',
+  // Lista default, folosita pana vine raspunsul din backend (sau daca backend-ul nu o expune)
+  genres: string[] = ['Fiction', 'Non-fiction', 'Fantasy', 'Thriller', 'Romance',
     'Mystery', 'Historical', 'Science Fiction', 'Biography', 'Other'];
 
   duplicateWarning = '';
@@ -44,8 +45,24 @@ export class BookFormComponent {
     });
   }
 
+  // La editare, daca genul cartii (de ex. din import CSV) nu e in lista, il adaugam ca sa nu dispara din select
+  private withCurrentGenre(list: string[]): string[] {
+    const current = this.editBook?.genre;
+    return current && !list.includes(current) ? [...list, current] : list;
+  }
+
   ngOnInit(): void {
+    this.bookService.getGenres().subscribe({
+      next: (genres) => {
+        if (genres?.length) {
+          this.genres = this.withCurrentGenre(genres);
+        }
+      },
+      error: () => { /* ramane lista default */ }
+    });
+
     if (this.editBook) {
+      this.genres = this.withCurrentGenre(this.genres);
       this.form.patchValue({
         title: this.editBook.title,
         author: this.editBook.author,

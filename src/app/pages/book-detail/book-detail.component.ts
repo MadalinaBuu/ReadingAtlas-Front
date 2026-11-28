@@ -42,8 +42,33 @@ export class BookDetailComponent implements OnInit {
     private bookService: BookService
   ) { }
 
+  // Prev / Next
+  navigationIds: number[] = [];
+
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.navigationIds = this.bookService.getNavigationList();
+
+    // Daca s-a intrat direct pe URL (fara lista), luam ordinea din toate cartile
+    if (this.navigationIds.length === 0) {
+      this.bookService.getAllBooks().subscribe({
+        next: (books) => {
+          this.navigationIds = books.map(b => b.id);
+          this.bookService.setNavigationList(this.navigationIds);
+        },
+        error: () => { }
+      });
+    }
+
+    // paramMap (nu snapshot), ca sa se reincarce cartea cand se schimba id-ul din URL
+    this.route.paramMap.subscribe(params => {
+      const id = Number(params.get('id'));
+      this.loadBook(id);
+    });
+  }
+
+  private loadBook(id: number): void {
+    this.isLoading = true;
+    this.resetState();
     this.bookService.getBookById(id).subscribe({
       next: (book) => {
         this.book = book;
@@ -54,6 +79,40 @@ export class BookDetailComponent implements OnInit {
         this.router.navigate(['/books']);
       }
     });
+  }
+
+  private resetState(): void {
+    this.showEditForm = false;
+    this.showFullNotes = false;
+    this.suggestedLocation = undefined;
+    this.locationConfirmed = false;
+    this.suggestionError = '';
+    this.manualCity = '';
+    this.manualCountry = '';
+  }
+
+  private get currentIndex(): number {
+    return this.book ? this.navigationIds.indexOf(this.book.id) : -1;
+  }
+
+  get position(): string {
+    return this.currentIndex >= 0 ? `${this.currentIndex + 1} / ${this.navigationIds.length}` : '';
+  }
+
+  get prevBookId(): number | null {
+    const i = this.currentIndex;
+    return i > 0 ? this.navigationIds[i - 1] : null;
+  }
+
+  get nextBookId(): number | null {
+    const i = this.currentIndex;
+    return i >= 0 && i < this.navigationIds.length - 1 ? this.navigationIds[i + 1] : null;
+  }
+
+  goToBook(id: number | null): void {
+    if (id !== null) {
+      this.router.navigate(['/books', id]);
+    }
   }
 
   onSuggestLocation(): void {

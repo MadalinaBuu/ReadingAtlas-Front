@@ -74,6 +74,7 @@ export class BookListComponent implements OnInit {
         book.author.toLowerCase().includes(this.filterAuthor.toLowerCase());
       return matchesGenre && matchesYear && matchesAuthor;
     });
+    this.bookService.setNavigationList(this.filteredBooks.map(b => b.id));
   }
 
   resetFilters(): void {
