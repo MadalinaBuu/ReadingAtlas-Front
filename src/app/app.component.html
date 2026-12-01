@@ -1,5 +1,5 @@
 <nav class="app-nav" *ngIf="isLoggedIn">
-  <div class="nav-brand">📖 Reading Atlas</div>
+  <a class="nav-brand" routerLink="/map" (click)="menuOpen = false">📖 Reading Atlas</a>
 
   <button class="nav-toggle" (click)="menuOpen = !menuOpen" aria-label="Toggle menu">
     <span></span>
